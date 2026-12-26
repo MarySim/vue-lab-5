@@ -171,10 +171,40 @@
     `
   })
 
+  const Task7 = defineComponent({
+    setup() {
+      const now = ref(new Date())
+      let timer
+      const time = computed(() => now.value.toLocaleTimeString('ru-RU'))
+      const greeting = computed(() => {
+        const hour = now.value.getHours()
+        if (hour < 6) return 'Доброй ночи'
+        if (hour < 12) return 'Доброе утро'
+        if (hour < 18) return 'Добрый день'
+        return 'Добрый вечер'
+      })
+
+      onMounted(() => {
+        now.value = new Date()
+        timer = setInterval(() => { now.value = new Date() }, 1000)
+      })
+      onUnmounted(() => clearInterval(timer))
+
+      watch(now, () => console.log('Время обновилось:', time.value))
+
+      return { time, greeting }
+    },
+    template: `
+      <h2>Часы</h2>
+      <p>{{ greeting }}!</p>
+      <p>Текущее время: {{ time }}</p>
+    `
+  })
+
   createApp({
     setup() {
       const currentTab = ref(0)
-      const tabs = [Task1, Task2, Task3, Task4, Task5, Task6]
+      const tabs = [Task1, Task2, Task3, Task4, Task5, Task6, Task7]
       return { currentTab, tabs }
     }
   }).mount('#app')
