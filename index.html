@@ -57,6 +57,7 @@
             v-for="(tab, i) in tabs"
             :key="i"
             :class="{ active: currentTab === i }"
+            :aria-pressed="currentTab === i"
             @click="currentTab = i"
     >
       Задание {{ i + 1 }}
@@ -69,22 +70,111 @@
 </div>
 
 <script>
-  const { createApp, ref, defineComponent} = Vue
+  const { createApp, defineComponent, ref, computed, watch, onMounted, onUnmounted } = Vue
 
-  // --- ЗАДАНИЕ 1 ---
   const Task1 = defineComponent({
-    // ...
+    data() {
+      return { name: '' }
+    },
+    template: `
+      <h2>Приветствие</h2>
+      <label>Имя <input v-model.trim="name"></label>
+      <p>Привет, {{ name || 'гость' }}!</p>
+    `
   })
 
-  // --- ЗАДАНИЕ 2 ---
   const Task2 = defineComponent({
-    // ...
+    setup() {
+      const count = ref(0)
+      return { count }
+    },
+    template: `
+      <h2>Счётчик</h2>
+      <p>Значение: {{ count }}</p>
+      <button type="button" @click="count++">Увеличить</button>
+    `
+  })
+
+  const Task3 = defineComponent({
+    setup() {
+      const visible = ref(false)
+      return { visible }
+    },
+    template: `
+      <h2>Показ и скрытие текста</h2>
+      <button type="button" :aria-expanded="visible" @click="visible = !visible">
+        {{ visible ? 'Скрыть описание' : 'Показать описание' }}
+      </button>
+      <p v-if="visible">Этот текст отображается, пока описание открыто.</p>
+    `
+  })
+
+  const Task4 = defineComponent({
+    setup() {
+      const items = [
+        { id: 1, title: 'Прочитать конспект' },
+        { id: 2, title: 'Решить упражнение' },
+        { id: 3, title: 'Проверить результат' }
+      ]
+      return { items }
+    },
+    template: `
+      <h2>Список задач</h2>
+      <ol>
+        <li v-for="item in items" :key="item.id">{{ item.title }}</li>
+      </ol>
+    `
+  })
+
+  const Task5 = defineComponent({
+    setup() {
+      const name = ref('')
+      const age = ref('')
+      const people = ref([])
+      let nextId = 1
+
+      function addPerson() {
+        if (!name.value || !Number.isInteger(age.value) || age.value < 0) return
+        people.value.push({ id: nextId++, name: name.value, age: age.value })
+        name.value = ''
+        age.value = ''
+      }
+
+      return { name, age, people, addPerson }
+    },
+    template: `
+      <h2>Имя и возраст</h2>
+      <form @submit.prevent="addPerson">
+        <label>Имя <input v-model.trim="name" required></label>
+        <label>Возраст <input v-model.number="age" type="number" min="0" step="1" required></label>
+        <button type="submit">Добавить</button>
+      </form>
+      <ul v-if="people.length">
+        <li v-for="person in people" :key="person.id">{{ person.name }} — {{ person.age }}</li>
+      </ul>
+    `
+  })
+
+  const Task6 = defineComponent({
+    setup() {
+      const number = ref(2)
+      const square = computed(() => number.value === '' ? '—' : number.value ** 2)
+      const cube = computed(() => number.value === '' ? '—' : number.value ** 3)
+      return { number, square, cube }
+    },
+    template: `
+      <h2>Квадрат и куб числа</h2>
+      <label>Число <input v-model.number="number" type="number" step="any"></label>
+      <p>Число: {{ number === '' ? '—' : number }}</p>
+      <p>Квадрат: {{ square }}</p>
+      <p>Куб: {{ cube }}</p>
+    `
   })
 
   createApp({
     setup() {
       const currentTab = ref(0)
-      const tabs = [Task1, Task2, ...]
+      const tabs = [Task1, Task2, Task3, Task4, Task5, Task6]
       return { currentTab, tabs }
     }
   }).mount('#app')
