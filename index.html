@@ -6,86 +6,294 @@
   <title>Лабораторная №5 — Введение в Vue</title>
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
   <style>
+    :root {
+      color-scheme: light;
+      --ink: #172923;
+      --muted: #4a6056;
+      --accent: #185f48;
+      --line: #d7e4dc;
+      --paper: #fffefa;
+      --mint: #e6f4eb;
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      background: #f2f5ee;
+    }
+
+    * { box-sizing: border-box; }
     body {
-      font-family: sans-serif;
-      background: #f5f5f5;
       margin: 0;
-      padding: 20px;
+      min-height: 100vh;
+      padding: clamp(16px, 5vw, 72px);
+      background: radial-gradient(ellipse at top right, #dceee0, transparent 56%);
     }
-    h1 {
-      text-align: center;
+    #app { max-width: 1050px; margin-inline: auto; }
+    .hero {
+      padding: clamp(26px, 5vw, 54px);
+      border-radius: 26px;
+      color: #fbfff8;
+      background: radial-gradient(ellipse at bottom right, #347458, transparent 60%), #163f34;
     }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-      margin-bottom: 20px;
+    .hero p { margin: 0 0 10px; color: #cce9d7; font-size: .9rem; font-weight: 650; }
+    h1 { margin: 0; font-size: clamp(2.15rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -.055em; }
+    h2 { margin: 0 0 24px; font-size: clamp(1.45rem, 3vw, 2.2rem); line-height: 1.15; letter-spacing: -.035em; }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 248px) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 18px;
     }
+    .tabs, .task { border: 1px solid var(--line); border-radius: 20px; background: var(--paper); }
+    .tabs { display: grid; gap: 4px; align-self: start; padding: 9px; }
+    button, input { font: inherit; }
     button {
-      padding: 10px 15px;
-      border: none;
-      background: #ddd;
-      border-radius: 5px;
+      min-height: 44px;
+      padding: 9px 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font-weight: 650;
       cursor: pointer;
     }
-    button.active {
-      background: #42b883;
-      color: white;
+    button:hover { background: #114632; }
+    .tabs button {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      text-align: left;
+      color: var(--muted);
+      background: transparent;
+      overflow-wrap: anywhere;
     }
+    .tab-number {
+      display: grid;
+      flex: 0 0 26px;
+      place-items: center;
+      min-height: 26px;
+      border-radius: 7px;
+      background: #eff3ed;
+      font-size: .8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabs button:hover { background: #f1f7f1; }
+    .tabs button.active { background: var(--mint); border-color: #b8d7c3; color: #134a36; }
+    .active .tab-number { background: var(--accent); color: white; }
+    :focus-visible { outline: 3px solid #197a5c; outline-offset: 3px; }
     .task {
-      background: white;
+      min-height: 315px;
+      padding: clamp(22px, 4vw, 46px);
+      overflow-wrap: anywhere;
+      box-shadow: 0 16px 42px #233c2c0c;
+    }
+    .task label { display: grid; gap: 7px; width: min(100%, 24rem); color: var(--muted); font-weight: 600; }
+    input {
+      min-width: 0;
+      width: 100%;
+      min-height: 46px;
+      padding: 9px 12px;
+      border: 1px solid #839f93;
       border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      background: #fcfefa;
+      color: var(--ink);
     }
-    input, button {
-      margin-top: 8px;
-      padding: 6px;
+    .task form {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 14px;
+      max-width: 31rem;
     }
-    ul {
-      padding-left: 20px;
+    .task form button { grid-column: 1 / -1; justify-self: start; }
+    .task p, .task li { line-height: 1.55; }
+    .result {
+      display: block;
+      margin: 20px 0 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--mint);
+      font-size: 1.15rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .task button + .result, .task .result + button { margin-top: 14px; }
+    .task ol, .task ul { padding-inline-start: 24px; }
+
+    @media (max-width: 680px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tabs button { font-size: .875rem; gap: 6px; padding-inline: 7px; }
+      .task { min-height: 260px; }
+    }
+    @media (max-width: 360px) {
+      .tab-number { flex-basis: 21px; min-height: 22px; }
+      .task form { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
 </head>
 <body>
 <div id="app">
-  <h1>Лабораторная №5 — Введение в Vue</h1>
+  <header class="hero">
+    <p>Лабораторная №5 · Vue 3</p>
+    <h1>Знакомство с Vue</h1>
+  </header>
 
-  <div class="tabs">
-    <button
-            v-for="(tab, i) in tabs"
-            :key="i"
-            :class="{ active: currentTab === i }"
-            @click="currentTab = i"
-    >
-      Задание {{ i + 1 }}
-    </button>
-  </div>
+  <div class="workspace">
 
-  <div class="task">
-    <component :is="tabs[currentTab]"></component>
+    <nav class="tabs" aria-label="Упражнения">
+      <button
+              v-for="(tab, i) in tabs"
+              :key="i"
+              :class="{ active: currentTab === i }"
+              :aria-pressed="currentTab === i"
+              @click="currentTab = i"
+      >
+        <span class="tab-number">{{ i + 1 }}</span><span>{{ tabNames[i] }}</span>
+      </button>
+    </nav>
+    <div class="task">
+      <component :is="tabs[currentTab]"></component>
+    </div>
   </div>
 </div>
 
 <script>
-  const { createApp, ref, defineComponent} = Vue
+  const { createApp, defineComponent, ref, computed, watch, onMounted, onUnmounted } = Vue
 
-  // --- ЗАДАНИЕ 1 ---
   const Task1 = defineComponent({
-    // ...
+    data() {
+      return { name: '' }
+    },
+    template: `
+      <h2>Приветствие</h2>
+      <label>Имя <input v-model.trim="name"></label>
+      <p class="result">Привет, {{ name || 'гость' }}!</p>
+    `
   })
 
-  // --- ЗАДАНИЕ 2 ---
   const Task2 = defineComponent({
-    // ...
+    setup() {
+      const count = ref(0)
+      return { count }
+    },
+    template: `
+      <h2>Счётчик</h2>
+      <p class="result">Значение: {{ count }}</p>
+      <button type="button" @click="count++">Увеличить</button>
+    `
+  })
+
+  const Task3 = defineComponent({
+    setup() {
+      const visible = ref(false)
+      return { visible }
+    },
+    template: `
+      <h2>Показ и скрытие текста</h2>
+      <button type="button" :aria-expanded="visible" @click="visible = !visible">
+        {{ visible ? 'Скрыть описание' : 'Показать описание' }}
+      </button>
+      <p v-if="visible">Этот текст отображается, пока описание открыто.</p>
+    `
+  })
+
+  const Task4 = defineComponent({
+    setup() {
+      const items = [
+        { id: 1, title: 'Прочитать конспект' },
+        { id: 2, title: 'Решить упражнение' },
+        { id: 3, title: 'Проверить результат' }
+      ]
+      return { items }
+    },
+    template: `
+      <h2>Список задач</h2>
+      <ol>
+        <li v-for="item in items" :key="item.id">{{ item.title }}</li>
+      </ol>
+    `
+  })
+
+  const Task5 = defineComponent({
+    setup() {
+      const name = ref('')
+      const age = ref('')
+      const people = ref([])
+      let nextId = 1
+
+      function addPerson() {
+        if (!name.value || !Number.isInteger(age.value) || age.value < 0) return
+        people.value.push({ id: nextId++, name: name.value, age: age.value })
+        name.value = ''
+        age.value = ''
+      }
+
+      return { name, age, people, addPerson }
+    },
+    template: `
+      <h2>Имя и возраст</h2>
+      <form @submit.prevent="addPerson">
+        <label>Имя <input v-model.trim="name" required></label>
+        <label>Возраст <input v-model.number="age" type="number" min="0" step="1" required></label>
+        <button type="submit">Добавить</button>
+      </form>
+      <ul v-if="people.length">
+        <li v-for="person in people" :key="person.id">{{ person.name }} — {{ person.age }}</li>
+      </ul>
+    `
+  })
+
+  const Task6 = defineComponent({
+    setup() {
+      const number = ref(2)
+      const square = computed(() => number.value === '' ? '—' : number.value ** 2)
+      const cube = computed(() => number.value === '' ? '—' : number.value ** 3)
+      return { number, square, cube }
+    },
+    template: `
+      <h2>Квадрат и куб числа</h2>
+      <label>Число <input v-model.number="number" type="number" step="any"></label>
+      <p>Число: {{ number === '' ? '—' : number }}</p>
+      <p>Квадрат: {{ square }}</p>
+      <p>Куб: {{ cube }}</p>
+    `
+  })
+
+  const Task7 = defineComponent({
+    setup() {
+      const now = ref(new Date())
+      let timer
+      const time = computed(() => now.value.toLocaleTimeString('ru-RU'))
+      const greeting = computed(() => {
+        const hour = now.value.getHours()
+        if (hour < 6) return 'Доброй ночи'
+        if (hour < 12) return 'Доброе утро'
+        if (hour < 18) return 'Добрый день'
+        return 'Добрый вечер'
+      })
+
+      onMounted(() => {
+        now.value = new Date()
+        timer = setInterval(() => { now.value = new Date() }, 1000)
+      })
+      onUnmounted(() => clearInterval(timer))
+
+      watch(now, () => console.log('Время обновилось:', time.value))
+
+      return { time, greeting }
+    },
+    template: `
+      <h2>Часы</h2>
+      <p>{{ greeting }}!</p>
+      <p class="result">Текущее время: {{ time }}</p>
+    `
   })
 
   createApp({
     setup() {
       const currentTab = ref(0)
-      const tabs = [Task1, Task2, ...]
-      return { currentTab, tabs }
+      const tabs = [Task1, Task2, Task3, Task4, Task5, Task6, Task7]
+      const tabNames = ["Приветствие", "Счётчик", "Показ текста", "Список задач", "Мини-форма", "Квадрат и куб", "Часы"]
+      return { currentTab, tabs, tabNames }
     }
   }).mount('#app')
 </script>
